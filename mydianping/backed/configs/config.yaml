@@ -1,0 +1,38 @@
+# 使用viper读取配置文件
+
+# MySQL数据库配置
+mysql:
+  Host: 127.0.0.1:3306
+  Username: root
+  Password: 200502
+  DBName: dianping
+  MaxIdleConns: 30  # 最大空闲连接数
+  MaxOpenConns: 100 # 最大打开连接数
+
+# Redis缓存配置
+redis:
+  Host: 127.0.0.1:6379
+  Password: 200502
+  DB: 0        # 默认数据库
+  PoolSize: 50 # 连接池大小
+
+# 服务器配置
+Server:
+  RunMode: debug
+  HttpPort: 8080
+  ReadTimeout: 60s
+  WriteTimeout: 60s
+
+# 日志配置
+log:
+  Filename : dianping.log
+  level: DEBUG
+  MaxSize: 10 #mb
+  MaxBackups: 10 #能保留的文件的最多的数量
+  MaxAge: 30 #保留的最大天数
+
+# JWT配置
+JWT:
+  Secret: hello # 密钥
+  Issuer: review-service # 签发者
+  Expire: 7200s # 过期时间

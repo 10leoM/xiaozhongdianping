@@ -1,0 +1,11 @@
+{"time":"2025-10-31T23:51:14.574847+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":0}
+{"time":"2025-10-31T23:51:15.5809433+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":1}
+{"time":"2025-10-31T23:51:16.5816281+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":2}
+{"time":"2025-10-31T23:51:17.5819634+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":3}
+{"time":"2025-10-31T23:51:18.5831185+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":4}
+{"time":"2025-10-31T23:51:19.583561+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":5}
+{"time":"2025-10-31T23:51:20.5839861+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":6}
+{"time":"2025-10-31T23:51:21.5842144+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":7}
+{"time":"2025-10-31T23:51:22.584977+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":8}
+{"time":"2025-10-31T23:51:23.58533+08:00","level":"DEBUG","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":38},"msg":"这是一个调试日志","iteration":9}
+{"time":"2025-10-31T23:51:23.58533+08:00","level":"INFO","source":{"function":"main.main","file":"D:/code/go/小众点评/mydianping/main.go","line":39},"msg":"这是一个信息日志","iteration":9}
