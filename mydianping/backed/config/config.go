@@ -30,7 +30,6 @@ type MysqlSetting struct {
 type RedisSetting struct {
 	Host     string `yaml:"Host"`
 	Password string `yaml:"Password"`
-	DB       int    `yaml:"DB"`
 	PoolSize int    `yaml:"PoolSize"`
 }
 
@@ -84,6 +83,18 @@ func reloadAllSection() {
 	if err != nil {
 		slog.Error("read log section error", "err", err)
 	}
+	err = ReadSection("redis", &RedisOption)
+	if err != nil {
+		slog.Error("read redis section error", "err", err)
+	}
+	err = ReadSection("jwt", &JwtOption)
+	if err != nil {
+		slog.Error("read jwt section error", "err", err)
+	}
+	err = ReadSection("jwt", &JwtOption)
+	if err != nil {
+		slog.Error("read jwt section error", "err", err)
+	}
 }
 
 // 分段读取
@@ -108,6 +119,14 @@ func InitConfig(configPath string) {
 		panic(err)
 	}
 	err = ReadSection("log", &LogOption)
+	if err != nil {
+		panic(err)
+	}
+	err = ReadSection("redis", &RedisOption)
+	if err != nil {
+		panic(err)
+	}
+	err = ReadSection("jwt", &JwtOption)
 	if err != nil {
 		panic(err)
 	}

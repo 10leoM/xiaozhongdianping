@@ -61,3 +61,11 @@ func tunePool(sqlDB *sql.DB, cfg *config.MysqlSetting) {
 	// 统一设置连接最大存活时间，避免频繁重连造成开销
 	sqlDB.SetConnMaxLifetime(60 * time.Minute)
 }
+
+func InitMySQL(cfg *config.MysqlSetting) *gorm.DB {
+	db, err := NewMySQL(cfg)
+	if err != nil {
+		panic(err)
+	}
+	return db
+}

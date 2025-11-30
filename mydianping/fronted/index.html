@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小众点评 · 登录</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <header class="hero">
+        <div class="hero__content">
+            <div class="brand">
+                <img src="/static/logo.svg" alt="logo" class="brand__logo" />
+                <span class="brand__name">小众点评</span>
+            </div>
+            <h1>探索城市中的隐藏惊喜</h1>
+            <p>参考大众点评的高品质体验，精选生活方式与本地体验，为你打造专属的城市灵感手册。</p>
+        </div>
+        <div class="hero__illustration"></div>
+    </header>
+
+    <main class="layout">
+        <section class="poster">
+            <div class="poster__badge">本地生活精选</div>
+            <h2>美食 · 探店 · 体验</h2>
+            <p>基于真实用户评价与AI推荐算法，挑选城市里值得一去的好地方。</p>
+            <ul>
+                <li>优选商户，品质保障</li>
+                <li>实时评分，口碑可信</li>
+                <li>沉浸式内容，灵感不重样</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <div class="tabs">
+                <button id="tab-password" class="tab active" data-mode="password">密码登录</button>
+                <button id="tab-code" class="tab" data-mode="code">验证码登录</button>
+            </div>
+            <form id="login-form" class="form">
+                <label class="field">
+                    <span>手机号</span>
+                    <input id="phone" name="phone" type="tel" placeholder="请输入手机号" maxlength="11" required>
+                </label>
+
+                <label id="password-field" class="field">
+                    <span>密码</span>
+                    <input id="password" name="password" type="password" placeholder="请输入密码" minlength="6" maxlength="20">
+                </label>
+
+                <div id="code-field" class="code-field hidden">
+                    <label class="field">
+                        <span>验证码</span>
+                        <input id="code" name="code" type="text" placeholder="请输入验证码" minlength="4" maxlength="6">
+                    </label>
+                    <button id="send-code" type="button" class="secondary">发送验证码</button>
+                </div>
+
+                <button id="submit" type="submit" class="primary">登录</button>
+                <p class="tips">登录即表示同意《用户协议》及《隐私政策》</p>
+            </form>
+            <p id="message" class="message"></p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>© 2025 小众点评 | Inspired by Dianping</span>
+        <div class="footer__links">
+            <a href="#">关于我们</a>
+            <a href="#">帮助中心</a>
+            <a href="#">意见反馈</a>
+        </div>
+    </footer>
+
+    <script src="/static/login.js" defer></script>
+</body>
+</html>

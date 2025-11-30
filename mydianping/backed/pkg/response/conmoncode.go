@@ -56,7 +56,9 @@ const (
 	ErrExpired                               // 400, 过期
 	ErrInvalidAuthHeader                     // 400, 无效的认证头
 	ErrMissingHeader                         // 400, 缺少认证头
+	ErrUnauthorized                          // 401, 未授权
 	ErrPasswordIncorrect                     // 400, 密码错误
+	ErrLoginFailed                           // 401, 登录失败
 	ErrPermissionDenied                      // 403, 权限拒绝
 )
 
@@ -64,6 +66,7 @@ const (
 const (
 	// ErrEncodingFailed - 500: Encoding failed due to an error with the data.
 	ErrEncodingFailed int = iota + 100301 // 500, 编码失败
+	ErrDecodingFailed                     // 500, 解码失败
 	ErrInvalidJSON                        // 400, 无效的JSON
 	ErrEncodingJSON                       // 500, 编码JSON失败
 	ErrDecodingJSON                       // 500, 解码JSON失败

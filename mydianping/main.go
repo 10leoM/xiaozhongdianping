@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"mydianping/backed/config"
+	"mydianping/backed/dal/query"
+	"mydianping/backed/db"
 	"mydianping/backed/pkg/logger"
 	"mydianping/backed/router"
 	"net/http"
@@ -28,6 +30,14 @@ func Init() {
 
 	// 初始化日志
 	logger.InitLogger(config.LogOption)
+
+	// 初始化MySQL连接
+	db.DB = db.InitMySQL(config.MysqlOption)
+	query.SetDefault(db.DB)
+
+	// 初始化Redis连接
+	db.RedisDb = db.InitRedis(config.RedisOption)
+
 }
 
 func main() {
@@ -59,12 +69,15 @@ func main() {
 		Handler:      r,
 	}
 
+	fmt.Println("服务器地址:http://localhost" + server.Addr)
+
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			panic(err)
 		}
 	}()
 
+	// 注册信号捕捉，信号到来quit通道会接收到消息，随后优雅关闭服务器
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM) // syscall.SIGKILL是无法捕捉的
 	<-quit

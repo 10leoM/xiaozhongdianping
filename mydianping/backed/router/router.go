@@ -1,6 +1,8 @@
 package router
 
 import (
+	handler "mydianping/backed/handler/user"
+	"mydianping/backed/middleware"
 	"mydianping/backed/pkg/response"
 
 	"github.com/gin-gonic/gin"
@@ -18,34 +20,27 @@ func HandleNotFound(c *gin.Context) {
 func NewRouter() *gin.Engine {
 	r := gin.Default()
 
-	r.NoRoute(HandleNotFound)
+	r.Static("/static", "./fronted")
+	r.GET("/", func(c *gin.Context) {
+		c.File("./fronted/index.html")
+	})
+
 	r.GET("/ping", func(c *gin.Context) {
 		response.Success(c, "pong")
 	})
 
-	r.POST("/shouldbindjson", func(ctx *gin.Context) {
-		var u User
-		err := ctx.ShouldBindJSON(&u)
-		if err != nil {
-			//response.ErrDatabase是应该返回500的，结果也是返回了500
-			response.Error(ctx, response.ErrDatabase, "")
-			return
-		}
-		response.Success(ctx, gin.H{"name": u.Name, "age": u.Age})
-	})
-	r.POST("/bindjson", func(ctx *gin.Context) {
-		var u User
-		err := ctx.BindJSON(&u)
-		if err != nil {
-			//response.ErrDatabase是应该返回500的，使用BindJSON但却返回了400;
-			//也出现警告：[GIN-debug] [WARNING] Headers were already written. Wanted to override status code 400 with 500
-			//要是不使用response.Error，也返回了错误的。 BindJSON 提供了开箱即用的默认错误处理
-			response.Error(ctx, response.ErrDatabase, "bindjson error")
-			return
-		}
+	noauth := r.Group("/api/v1")
+	{
+		noauth.POST("/login", handler.Login)        // 用户登录
+		noauth.POST("/send-code", handler.SendCode) // 发送验证码
+	}
 
-		response.Success(ctx, gin.H{"name": u.Name, "age": u.Age})
-	})
+	auth := r.Group("/api/v1")
+	// 强制认证：token解析 + 认证检查
+	auth.Use(middleware.OptionalJWT(), middleware.RequireAuth())
+	{
+
+	}
 
 	return r
 
