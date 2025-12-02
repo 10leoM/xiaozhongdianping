@@ -1,9 +1,12 @@
 package router
 
 import (
+	shopservice "mydianping/backed/handler/shopservice"
 	handler "mydianping/backed/handler/user"
 	"mydianping/backed/middleware"
 	"mydianping/backed/pkg/response"
+	"os"
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 )
@@ -20,9 +23,15 @@ func HandleNotFound(c *gin.Context) {
 func NewRouter() *gin.Engine {
 	r := gin.Default()
 
-	r.Static("/static", "./fronted")
+	cwd, _ := os.Getwd()
+	staticDir := filepath.Join(cwd, "fronted")
+
+	r.Static("/static", staticDir)
 	r.GET("/", func(c *gin.Context) {
-		c.File("./fronted/index.html")
+		c.File(filepath.Join(staticDir, "index.html"))
+	})
+	r.GET("/login", func(c *gin.Context) {
+		c.File(filepath.Join(staticDir, "login.html"))
 	})
 
 	r.GET("/ping", func(c *gin.Context) {
@@ -39,7 +48,10 @@ func NewRouter() *gin.Engine {
 	// 强制认证：token解析 + 认证检查
 	auth.Use(middleware.OptionalJWT(), middleware.RequireAuth())
 	{
-
+		// 商户相关接口，需要登录验证
+		auth.PUT("/shop", shopservice.UpdateShop)
+		auth.DELETE("/shop/:shopId", shopservice.DelShop)
+		auth.POST("/shop", shopservice.AddShop)
 	}
 
 	return r

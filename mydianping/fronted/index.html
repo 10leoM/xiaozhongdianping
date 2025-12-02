@@ -3,62 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小众点评 · 登录</title>
+    <title>小众点评 · 首页</title>
     <link rel="stylesheet" href="/static/styles.css">
 </head>
-<body>
-    <header class="hero">
-        <div class="hero__content">
-            <div class="brand">
-                <img src="/static/logo.svg" alt="logo" class="brand__logo" />
-                <span class="brand__name">小众点评</span>
+<body class="home-page">
+    <aside class="floating-actions">
+        <button class="floating-btn" data-login-trigger>
+            <span>🙋‍♀️</span>
+            <small>问问达人</small>
+        </button>
+        <button class="floating-btn" data-login-trigger>
+            <span>💬</span>
+            <small>在线客服</small>
+        </button>
+    </aside>
+
+    <header class="dp-header">
+        <div class="dp-header__top">
+            <button class="location-pill">
+                <span class="location-icon">📍</span>
+                <span>上海</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <div class="top-links">
+                <a href="#">商户服务</a>
+                <a href="#">合作推广</a>
+                <a href="#">关于我们</a>
+                <button class="ghost-btn" data-login-trigger>发布点评</button>
+                <div class="header-user" id="header-user">
+                    <button class="ghost-btn" id="login-entry" data-login-trigger>登录 / 注册</button>
+                </div>
             </div>
-            <h1>探索城市中的隐藏惊喜</h1>
-            <p>参考大众点评的高品质体验，精选生活方式与本地体验，为你打造专属的城市灵感手册。</p>
         </div>
-        <div class="hero__illustration"></div>
+        <div class="dp-header__search">
+            <div class="logo-group">
+                <img src="/static/logo.svg" alt="小众点评" />
+                <div>
+                    <p class="logo-title">小众点评</p>
+                    <p class="logo-sub">发现 · 好去处</p>
+                </div>
+            </div>
+            <div class="dp-search">
+                <label class="mode-toggle" title="AI 模式仅为展示">
+                    <span>AI 模式</span>
+                    <input type="checkbox" checked disabled>
+                    <span class="mode-toggle__rail"><span class="mode-toggle__dot"></span></span>
+                </label>
+                <div class="search-box dp-search-box">
+                    <input type="text" placeholder="输入商户名、地点或高分攻略" aria-label="搜索好店">
+                    <button>搜索</button>
+                </div>
+            </div>
+        </div>
     </header>
 
-    <main class="layout">
-        <section class="poster">
-            <div class="poster__badge">本地生活精选</div>
-            <h2>美食 · 探店 · 体验</h2>
-            <p>基于真实用户评价与AI推荐算法，挑选城市里值得一去的好地方。</p>
-            <ul>
-                <li>优选商户，品质保障</li>
-                <li>实时评分，口碑可信</li>
-                <li>沉浸式内容，灵感不重样</li>
-            </ul>
+    <main class="home-shell">
+        <section class="quick-grid">
+            <button class="quick-card">
+                <span class="quick-icon">🍜</span>
+                <div>
+                    <p>美食</p>
+                    <small>热度榜</small>
+                </div>
+            </button>
+            <button class="quick-card">
+                <span class="quick-icon">🏖️</span>
+                <div>
+                    <p>景点/周边游</p>
+                    <small>一日游灵感</small>
+                </div>
+            </button>
+            <button class="quick-card">
+                <span class="quick-icon">🏨</span>
+                <div>
+                    <p>酒店/民宿</p>
+                    <small>安心住</small>
+                </div>
+            </button>
+            <button class="quick-card">
+                <span class="quick-icon">🍸</span>
+                <div>
+                    <p>休闲/玩乐</p>
+                    <small>夜晚计划</small>
+                </div>
+            </button>
+            <button class="quick-card">
+                <span class="quick-icon">💇‍♀️</span>
+                <div>
+                    <p>丽人/美妆</p>
+                    <small>焕新体验</small>
+                </div>
+            </button>
+            <button class="quick-card">
+                <span class="quick-icon">🍱</span>
+                <div>
+                    <p>到店餐饮</p>
+                    <small>聚会必备</small>
+                </div>
+            </button>
+            <button class="quick-card">
+                <span class="quick-icon">🎤</span>
+                <div>
+                    <p>KTV</p>
+                    <small>包间预订</small>
+                </div>
+            </button>
+            <button class="quick-card">
+                <span class="quick-icon">🏋️</span>
+                <div>
+                    <p>健身/运动</p>
+                    <small>元气打卡</small>
+                </div>
+            </button>
         </section>
 
-        <section class="card">
-            <div class="tabs">
-                <button id="tab-password" class="tab active" data-mode="password">密码登录</button>
-                <button id="tab-code" class="tab" data-mode="code">验证码登录</button>
-            </div>
-            <form id="login-form" class="form">
-                <label class="field">
-                    <span>手机号</span>
-                    <input id="phone" name="phone" type="tel" placeholder="请输入手机号" maxlength="11" required>
-                </label>
-
-                <label id="password-field" class="field">
-                    <span>密码</span>
-                    <input id="password" name="password" type="password" placeholder="请输入密码" minlength="6" maxlength="20">
-                </label>
-
-                <div id="code-field" class="code-field hidden">
-                    <label class="field">
-                        <span>验证码</span>
-                        <input id="code" name="code" type="text" placeholder="请输入验证码" minlength="4" maxlength="6">
-                    </label>
-                    <button id="send-code" type="button" class="secondary">发送验证码</button>
+        <section class="feed-grid">
+            <article class="feed-card">
+                <img src="https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=800&q=80" alt="米其林指南" loading="lazy">
+                <div class="feed-card__body">
+                    <p class="feed-tag">榜单</p>
+                    <h3>2025 上海米其林指南 · 超完整餐厅名单</h3>
+                    <p class="feed-meta">321 人收藏 · 64 条讨论</p>
                 </div>
-
-                <button id="submit" type="submit" class="primary">登录</button>
-                <p class="tips">登录即表示同意《用户协议》及《隐私政策》</p>
-            </form>
-            <p id="message" class="message"></p>
+            </article>
+            <article class="feed-card">
+                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80" alt="上海美食地图" loading="lazy">
+                <div class="feed-card__body">
+                    <p class="feed-tag">攻略</p>
+                    <h3>16 区美食分区地图，按片区吃透大上海</h3>
+                    <p class="feed-meta">达人「盲盒少女」 · 刚刚发布</p>
+                </div>
+            </article>
+            <article class="feed-card">
+                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80" alt="抹茶饮品" loading="lazy">
+                <div class="feed-card__body">
+                    <p class="feed-tag">探店</p>
+                    <h3>又是抹茶好日子 · 坚果森林限定杯</h3>
+                    <p class="feed-meta">302 条点评 · 4.9 分</p>
+                </div>
+            </article>
+            <article class="feed-card">
+                <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=crop&w=800&q=80" alt="洗发水榜单" loading="lazy">
+                <div class="feed-card__body">
+                    <p class="feed-tag">口碑榜</p>
+                    <h3>2025 洗发水梯队盘点，做功课前必看</h3>
+                    <p class="feed-meta">达人测评 · 2 小时前</p>
+                </div>
+            </article>
+            <article class="feed-card">
+                <img src="https://images.unsplash.com/photo-1458640904116-093b74971de9?auto=format&fit=crop&w=800&q=80" alt="咖啡日记" loading="lazy">
+                <div class="feed-card__body">
+                    <p class="feed-tag">City Walk</p>
+                    <h3>一条老洋房咖啡巡礼线，下午就这么逛</h3>
+                    <p class="feed-meta">作者「南苏」 · 收藏 1.2k</p>
+                </div>
+            </article>
         </section>
     </main>
 
@@ -71,6 +170,6 @@
         </div>
     </footer>
 
-    <script src="/static/login.js" defer></script>
+    <script src="/static/home.js" defer></script>
 </body>
 </html>
