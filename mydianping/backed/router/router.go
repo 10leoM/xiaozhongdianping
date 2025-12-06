@@ -1,12 +1,14 @@
 package router
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
+
 	shopservice "mydianping/backed/handler/shopservice"
 	handler "mydianping/backed/handler/user"
 	"mydianping/backed/middleware"
 	"mydianping/backed/pkg/response"
-	"os"
-	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 )
@@ -32,6 +34,26 @@ func NewRouter() *gin.Engine {
 	})
 	r.GET("/login", func(c *gin.Context) {
 		c.File(filepath.Join(staticDir, "login.html"))
+	})
+
+	r.NoRoute(func(c *gin.Context) {
+		path := c.Request.URL.Path
+		if strings.HasPrefix(path, "/api/") {
+			HandleNotFound(c)
+			return
+		}
+		if path == "/" {
+			c.File(filepath.Join(staticDir, "index.html"))
+			return
+		}
+		relativePath := strings.TrimPrefix(path, "/")
+		relativePath = filepath.Clean(relativePath)
+		target := filepath.Join(staticDir, relativePath)
+		if info, err := os.Stat(target); err == nil && !info.IsDir() {
+			c.File(target)
+			return
+		}
+		c.File(filepath.Join(staticDir, "index.html"))
 	})
 
 	r.GET("/ping", func(c *gin.Context) {

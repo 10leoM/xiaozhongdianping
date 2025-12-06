@@ -1,5 +1,7 @@
 package shopservice
 
+// shop_dto.go 包含Shop相关的DTO（数据传输对象）定义
+
 import "mydianping/backed/dal/model"
 
 type shopRequest struct {

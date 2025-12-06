@@ -1,9 +1,13 @@
 package shopservice
 
+// 辅助函数，用于处理店铺相关的缓存和数据库操作
+// 包括从缓存中获取店铺信息、从数据库中获取店铺信息、设置店铺到缓存等操作
+
 import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"math/rand"
 	"mydianping/backed/dal/model"
 	"mydianping/backed/dal/query"
 	"mydianping/backed/db"
@@ -42,7 +46,8 @@ func setShopToCache(id string, shop *model.TbShop) error {
 		return err
 	}
 
-	err = db.RedisDb.Set(context.Background(), shopKeyPrefix+id, data, shopCacheTTL*time.Second).Err()
+	// 设置过期时间，随机过期时间，避免缓存雪崩
+	err = db.RedisDb.Set(context.Background(), shopKeyPrefix+id, data, shopCacheTTL*time.Second+time.Duration(rand.Int31n(10000))).Err()
 	if err != nil {
 		slog.Error("redis set error", "error", err)
 		return err
@@ -94,7 +99,8 @@ func setShopTypeToCache(shopTypes []*model.TbShopType) {
 		pipeline.RPush(context.Background(), shopTypeKey, string(val))
 	}
 
-	pipeline.Expire(context.Background(), shopTypeKey, shopTypeCacheTTL*time.Second)
+	// 设置过期时间，随机过期时间，避免缓存雪崩
+	pipeline.Expire(context.Background(), shopTypeKey, shopTypeCacheTTL*time.Second+time.Duration(rand.Int31n(10000)))
 	_, err := pipeline.Exec(context.Background())
 	if err != nil {
 		slog.Error("redis pipeline exec failed", "error", err)

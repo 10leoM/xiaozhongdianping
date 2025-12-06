@@ -1,175 +1,151 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小众点评 · 首页</title>
-    <link rel="stylesheet" href="/static/styles.css">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+  <title>黑马点评</title>
+  <!-- 引入样式 -->
+  <link rel="stylesheet" href="./css/element.css">
+
+  <link href="./css/index.css" rel="stylesheet">
+  <link href="./css/main.css" rel="stylesheet">
+
+  <style type="text/css">
+      .el-input__inner {
+          border-radius: 20px;
+      }
+  </style>
 </head>
-<body class="home-page">
-    <aside class="floating-actions">
-        <button class="floating-btn" data-login-trigger>
-            <span>🙋‍♀️</span>
-            <small>问问达人</small>
-        </button>
-        <button class="floating-btn" data-login-trigger>
-            <span>💬</span>
-            <small>在线客服</small>
-        </button>
-    </aside>
-
-    <header class="dp-header">
-        <div class="dp-header__top">
-            <button class="location-pill">
-                <span class="location-icon">📍</span>
-                <span>上海</span>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            </button>
-            <div class="top-links">
-                <a href="#">商户服务</a>
-                <a href="#">合作推广</a>
-                <a href="#">关于我们</a>
-                <button class="ghost-btn" data-login-trigger>发布点评</button>
-                <div class="header-user" id="header-user">
-                    <button class="ghost-btn" id="login-entry" data-login-trigger>登录 / 注册</button>
-                </div>
-            </div>
+<body>
+<div id="app">
+  <div class="search-bar">
+    <div class="city-btn">杭州 <i class="el-icon-arrow-down"></i></div>
+    <div class="search-input">
+      <el-input size="mini" placeholder="请输入商户名、地点">
+        <i slot="prefix" class="el-input__icon el-icon-search"></i>
+      </el-input>
+    </div>
+    <div class="header-icon" @click="toPage(4)"><i class="el-icon-user"></i></div>
+  </div>
+  <div class="type-list">
+    <div class="type-box" v-for="t in types" :key="t.id" @click="toShopList(t.id, t.name)">
+      <div class="type-view"><img :src="formatTypeIcon(t.icon)" alt=""></div>
+      <div class="type-text">{{t.name}}</div>
+    </div>
+  </div>
+  <div class="blog-list" @scroll="onScroll">
+    <div class="blog-box" v-for="b in blogs" :key="b.id">
+      <div class="blog-img" @click="toBlogDetail(b)"><img :src="b.img" alt=""></div>
+      <div class="blog-title">{{b.title}}</div>
+      <div class="blog-foot">
+        <div class="blog-user-icon"><img :src="b.icon || '/imgs/icons/default-icon.png'" alt=""></div>
+        <div class="blog-user-name">{{b.name}}</div>
+        <div class="blog-liked" @click="addLike(b)">
+          <svg t="1646634642977" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2187" width="14" height="14">
+            <path d="M160 944c0 8.8-7.2 16-16 16h-32c-26.5 0-48-21.5-48-48V528c0-26.5 21.5-48 48-48h32c8.8 0 16 7.2 16 16v448zM96 416c-53 0-96 43-96 96v416c0 53 43 96 96 96h96c17.7 0 32-14.3 32-32V448c0-17.7-14.3-32-32-32H96zM505.6 64c16.2 0 26.4 8.7 31 13.9 4.6 5.2 12.1 16.3 10.3 32.4l-23.5 203.4c-4.9 42.2 8.6 84.6 36.8 116.4 28.3 31.7 68.9 49.9 111.4 49.9h271.2c6.6 0 10.8 3.3 13.2 6.1s5 7.5 4 14l-48 303.4c-6.9 43.6-29.1 83.4-62.7 112C815.8 944.2 773 960 728.9 960h-317c-33.1 0-59.9-26.8-59.9-59.9v-455c0-6.1 1.7-12 5-17.1 69.5-109 106.4-234.2 107-364h41.6z m0-64h-44.9C427.2 0 400 27.2 400 60.7c0 127.1-39.1 251.2-112 355.3v484.1c0 68.4 55.5 123.9 123.9 123.9h317c122.7 0 227.2-89.3 246.3-210.5l47.9-303.4c7.8-49.4-30.4-94.1-80.4-94.1H671.6c-50.9 0-90.5-44.4-84.6-95l23.5-203.4C617.7 55 568.7 0 505.6 0z" p-id="2188" :fill="b.isLike ? '#ff6633' : '#82848a'"></path>
+          </svg>
+          {{b.liked}}
         </div>
-        <div class="dp-header__search">
-            <div class="logo-group">
-                <img src="/static/logo.svg" alt="小众点评" />
-                <div>
-                    <p class="logo-title">小众点评</p>
-                    <p class="logo-sub">发现 · 好去处</p>
-                </div>
-            </div>
-            <div class="dp-search">
-                <label class="mode-toggle" title="AI 模式仅为展示">
-                    <span>AI 模式</span>
-                    <input type="checkbox" checked disabled>
-                    <span class="mode-toggle__rail"><span class="mode-toggle__dot"></span></span>
-                </label>
-                <div class="search-box dp-search-box">
-                    <input type="text" placeholder="输入商户名、地点或高分攻略" aria-label="搜索好店">
-                    <button>搜索</button>
-                </div>
-            </div>
-        </div>
-    </header>
+      </div>
+    </div>
+  </div>
+  <foot-bar :active-btn="1"></foot-bar>
+</div>
+<script src="./js/vue.js"></script>
+<script src="./js/axios.min.js"></script>
+<!-- 引入组件库 -->
+<script src="./js/element.js"></script>
+<script src="./js/common.js"></script>
+<script src="./js/footer.js"></script>
+<script>
 
-    <main class="home-shell">
-        <section class="quick-grid">
-            <button class="quick-card">
-                <span class="quick-icon">🍜</span>
-                <div>
-                    <p>美食</p>
-                    <small>热度榜</small>
-                </div>
-            </button>
-            <button class="quick-card">
-                <span class="quick-icon">🏖️</span>
-                <div>
-                    <p>景点/周边游</p>
-                    <small>一日游灵感</small>
-                </div>
-            </button>
-            <button class="quick-card">
-                <span class="quick-icon">🏨</span>
-                <div>
-                    <p>酒店/民宿</p>
-                    <small>安心住</small>
-                </div>
-            </button>
-            <button class="quick-card">
-                <span class="quick-icon">🍸</span>
-                <div>
-                    <p>休闲/玩乐</p>
-                    <small>夜晚计划</small>
-                </div>
-            </button>
-            <button class="quick-card">
-                <span class="quick-icon">💇‍♀️</span>
-                <div>
-                    <p>丽人/美妆</p>
-                    <small>焕新体验</small>
-                </div>
-            </button>
-            <button class="quick-card">
-                <span class="quick-icon">🍱</span>
-                <div>
-                    <p>到店餐饮</p>
-                    <small>聚会必备</small>
-                </div>
-            </button>
-            <button class="quick-card">
-                <span class="quick-icon">🎤</span>
-                <div>
-                    <p>KTV</p>
-                    <small>包间预订</small>
-                </div>
-            </button>
-            <button class="quick-card">
-                <span class="quick-icon">🏋️</span>
-                <div>
-                    <p>健身/运动</p>
-                    <small>元气打卡</small>
-                </div>
-            </button>
-        </section>
+  const app = new Vue({
+    el: "#app",
+    data: {
+      isReachBottom: false,
+      types: [], // 类型列表
+      blogs: [], // 播客列表
+      current: 1,// blog的页码
+    },
+    created() {
+      // 查询类型
+      this.queryTypes();
+      this.queryHotBlogsScroll();
+    },
+    methods: {
+      queryTypes() {
+        axios.get("/shop/type/list")
+          .then(({data}) => {
+            this.types = Array.isArray(data) ? data : [];
+          })
+          .catch(err => {
+            this.$message.error(err)
+          })
+      },
+      formatTypeIcon(iconPath) {
+        if (!iconPath) {
+          return "/imgs/types/ms.png";
+        }
+        if (iconPath.startsWith("http")) {
+          return iconPath;
+        }
+        if (iconPath.startsWith("/imgs") || iconPath.startsWith("/static")) {
+          return iconPath;
+        }
+        if (iconPath.startsWith("/")) {
+          return `/imgs${iconPath}`;
+        }
+        return `/imgs/${iconPath}`;
+      },
+      queryHotBlogsScroll() {
+        axios.get("/blog/hot?current=" + this.current)
+          .then(({data}) => {
+            data.forEach(b => b.img = b.images.split(",")[0]);
+            this.blogs = this.blogs.concat(data);
+          })
+          .catch(err => {
+            this.$message.error(err)
+          })
+      },
+      addLike(b) {
+        axios.put("/blog/like/" +b.id)
+          .then(({data}) => {
+            this.queryBlogById(b)
+          })
+          .catch(err => {
+            this.$message.error(err)
+          })
+      },
+      queryBlogById(b) {
+        axios.get("/blog/" + b.id)
+          .then(({data}) => {
+            b.liked = data.liked;
+            b.isLike = data.isLike;
+          })
+          .catch(this.$message.error)
+      },
+      onScroll(e) {
+        let scrollTop = e.target.scrollTop;
+        let offsetHeight = e.target.offsetHeight;
+        let scrollHeight = e.target.scrollHeight;
+        if (scrollTop + offsetHeight > scrollHeight && !this.isReachBottom) {
+          this.isReachBottom = true
 
-        <section class="feed-grid">
-            <article class="feed-card">
-                <img src="https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=800&q=80" alt="米其林指南" loading="lazy">
-                <div class="feed-card__body">
-                    <p class="feed-tag">榜单</p>
-                    <h3>2025 上海米其林指南 · 超完整餐厅名单</h3>
-                    <p class="feed-meta">321 人收藏 · 64 条讨论</p>
-                </div>
-            </article>
-            <article class="feed-card">
-                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80" alt="上海美食地图" loading="lazy">
-                <div class="feed-card__body">
-                    <p class="feed-tag">攻略</p>
-                    <h3>16 区美食分区地图，按片区吃透大上海</h3>
-                    <p class="feed-meta">达人「盲盒少女」 · 刚刚发布</p>
-                </div>
-            </article>
-            <article class="feed-card">
-                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80" alt="抹茶饮品" loading="lazy">
-                <div class="feed-card__body">
-                    <p class="feed-tag">探店</p>
-                    <h3>又是抹茶好日子 · 坚果森林限定杯</h3>
-                    <p class="feed-meta">302 条点评 · 4.9 分</p>
-                </div>
-            </article>
-            <article class="feed-card">
-                <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=crop&w=800&q=80" alt="洗发水榜单" loading="lazy">
-                <div class="feed-card__body">
-                    <p class="feed-tag">口碑榜</p>
-                    <h3>2025 洗发水梯队盘点，做功课前必看</h3>
-                    <p class="feed-meta">达人测评 · 2 小时前</p>
-                </div>
-            </article>
-            <article class="feed-card">
-                <img src="https://images.unsplash.com/photo-1458640904116-093b74971de9?auto=format&fit=crop&w=800&q=80" alt="咖啡日记" loading="lazy">
-                <div class="feed-card__body">
-                    <p class="feed-tag">City Walk</p>
-                    <h3>一条老洋房咖啡巡礼线，下午就这么逛</h3>
-                    <p class="feed-meta">作者「南苏」 · 收藏 1.2k</p>
-                </div>
-            </article>
-        </section>
-    </main>
-
-    <footer class="footer">
-        <span>© 2025 小众点评 | Inspired by Dianping</span>
-        <div class="footer__links">
-            <a href="#">关于我们</a>
-            <a href="#">帮助中心</a>
-            <a href="#">意见反馈</a>
-        </div>
-    </footer>
-
-    <script src="/static/home.js" defer></script>
+          // 再次查询下一页数据
+          this.current++;
+          this.queryHotBlogsScroll();
+        } else {
+          this.isReachBottom = false
+        }
+      },
+      toShopList(id, name) {
+        location.href = "/shop-list.html?type=" + id + "&name=" + name
+      },
+      toBlogDetail(b) {
+        location.href = "/blog-detail.html?id=" + b.id
+      }
+    }
+  })
+</script>
 </body>
 </html>
