@@ -62,8 +62,11 @@ func NewRouter() *gin.Engine {
 
 	noauth := r.Group("/api/v1")
 	{
-		noauth.POST("/login", handler.Login)        // 用户登录
-		noauth.POST("/send-code", handler.SendCode) // 发送验证码
+		noauth.POST("/login", handler.Login)                         // 用户登录
+		noauth.POST("/send-code", handler.SendCode)                  // 发送验证码
+		noauth.GET("/shop/:shopId", shopservice.QueryShopById)       // 根据id查询商铺信息
+		noauth.GET("/shop/type/list", shopservice.QueryShopTypeList) // 查询所有商铺信息
+
 	}
 
 	auth := r.Group("/api/v1")

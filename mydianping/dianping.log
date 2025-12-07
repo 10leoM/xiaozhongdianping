@@ -70,3 +70,6 @@
 {"time":"2025-12-07T00:32:48.7541726+08:00","level":"DEBUG","source":{"function":"mydianping/backed/pkg/logger.InitLogger","file":"D:/code/go/小众点评/mydianping/backed/pkg/logger/log.go","line":73},"msg":"日志初始化","level":"DEBUG"}
 {"time":"2025-12-07T00:33:27.7125718+08:00","level":"DEBUG","source":{"function":"mydianping/backed/pkg/logger.InitLogger","file":"D:/code/go/小众点评/mydianping/backed/pkg/logger/log.go","line":73},"msg":"日志初始化","level":"DEBUG"}
 {"time":"2025-12-07T00:46:07.9036291+08:00","level":"DEBUG","source":{"function":"mydianping/backed/pkg/logger.InitLogger","file":"D:/code/go/小众点评/mydianping/backed/pkg/logger/log.go","line":73},"msg":"日志初始化","level":"DEBUG"}
+{"time":"2025-12-07T00:47:29.1486884+08:00","level":"DEBUG","source":{"function":"mydianping/backed/pkg/logger.InitLogger","file":"D:/code/go/小众点评/mydianping/backed/pkg/logger/log.go","line":73},"msg":"日志初始化","level":"DEBUG"}
+{"time":"2025-12-07T00:50:36.9909056+08:00","level":"DEBUG","source":{"function":"mydianping/backed/pkg/logger.InitLogger","file":"D:/code/go/小众点评/mydianping/backed/pkg/logger/log.go","line":73},"msg":"日志初始化","level":"DEBUG"}
+{"time":"2025-12-07T01:42:18.0922288+08:00","level":"DEBUG","source":{"function":"mydianping/backed/pkg/logger.InitLogger","file":"D:/code/go/小众点评/mydianping/backed/pkg/logger/log.go","line":73},"msg":"日志初始化","level":"DEBUG"}

@@ -72,12 +72,15 @@ func SeckillVoucher(c *gin.Context) {
 		return
 	}
 
+	//3.合法，创建订单
+	UserLockMap.Lock(req.UserId)
 	err = CreateOrder(req, voucher)
+	UserLockMap.UnLock(req.UserId)
 	if err != nil {
 		response.HandleBusinessError(c, err)
 		return
 	}
-	response.Success(c, gin.H{"orderId": orderId})
+	response.Success(c, gin.H{"orderId": req.OrderId})
 
 }
 
@@ -123,7 +126,7 @@ func CreateOrder(req seckillResquest, voucher *model.TbSeckillVoucher) error {
 	return q.Transaction(func(tx *query.Query) error {
 		//3.合法，库存数量减1
 		// 使用update，要是没有该条数据，不会返回gorm.ErrRecordNotFound或者有错误的
-		// 只有库存大于0的线程才能成功更新，行级锁：MySQL在UPDATE时会自动加锁
+		// 只有库存大于0的线程才能成功更新，行级锁：MySQL在UPDATE FOR WHERE时会自动加锁
 		info, err := tx.TbSeckillVoucher.Where(tx.TbSeckillVoucher.VoucherID.Eq(uint64(voucher.VoucherID)), tx.TbSeckillVoucher.Stock.Gt(0)).UpdateSimple(tx.TbSeckillVoucher.Stock.Add(-1))
 		if err != nil {
 			return response.WrapBusinessError(response.ErrDatabase, err, "")

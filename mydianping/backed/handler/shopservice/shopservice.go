@@ -26,7 +26,7 @@ const (
 
 // 根据商店id查找商店缓存数据
 // get /api/v1/shop/:shopId
-func QueryShopByID(c *gin.Context) {
+func QueryShopById(c *gin.Context) {
 	// 1. 参数验证
 	id := c.Param(consts.ShopIdKey) // 获取路径参数shopId
 	if id == "" {
