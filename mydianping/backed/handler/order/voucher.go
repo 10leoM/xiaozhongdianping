@@ -1,11 +1,13 @@
 package order
 
 import (
+	"context"
 	"log/slog"
 	"mydianping/backed/dal/model"
 	"mydianping/backed/dal/query"
 	"mydianping/backed/db"
 	"mydianping/backed/pkg/response"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -44,6 +46,7 @@ func AddVoucher(c *gin.Context) {
 
 }
 
+// 辅助函数，添加普通优惠卷
 func addOrdinaryVoucher(voucherReq voucher) (uint64, error) {
 	v := model.TbVoucher{
 		ShopID:      uint64(voucherReq.ShopId),
@@ -64,6 +67,7 @@ func addOrdinaryVoucher(voucherReq voucher) (uint64, error) {
 	return v.ID, nil
 }
 
+// 辅助函数，添加秒杀优惠卷
 func addSeckillVoucher(voucherReq voucher) (uint64, error) {
 	start, err := time.Parse(timeLayout, voucherReq.BeginTime)
 	if err != nil {
@@ -110,5 +114,12 @@ func addSeckillVoucher(voucherReq voucher) (uint64, error) {
 		}
 		return nil
 	})
+
+	// 往Redis添加库存缓存
+	err = db.RedisDb.Set(context.Background(), seckillStockKey+strconv.Itoa(int(v.ID)), voucherReq.Stock, 0).Err()
+	if err != nil {
+		return 0, response.WrapBusinessError(response.ErrDatabase, err, "")
+	}
+
 	return v.ID, err
 }

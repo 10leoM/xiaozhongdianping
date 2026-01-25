@@ -16,7 +16,7 @@ type voucher struct {
 }
 
 // 秒杀优惠卷请求
-type seckillResquest struct {
+type seckillRequest struct {
 	VoucherId int `json:"voucherId"`
 	UserId    int `json:"userId"`
 }

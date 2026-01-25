@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"mydianping/backed/pkg/logger"
+	"mydianping/backed/pkg/mail"
 	"time"
 
 	"github.com/fsnotify/fsnotify"
@@ -16,6 +17,7 @@ var (
 	RedisOption  *RedisSetting
 	LogOption    *logger.LogSetting
 	JwtOption    *JWTSetting
+	MailOption   *mail.MailSetting
 )
 
 type MysqlSetting struct {
@@ -95,6 +97,10 @@ func reloadAllSection() {
 	if err != nil {
 		slog.Error("read jwt section error", "err", err)
 	}
+	err = ReadSection("mail", &MailOption)
+	if err != nil {
+		slog.Error("read mail section error", "err", err)
+	}
 }
 
 // 分段读取
@@ -127,6 +133,10 @@ func InitConfig(configPath string) {
 		panic(err)
 	}
 	err = ReadSection("jwt", &JwtOption)
+	if err != nil {
+		panic(err)
+	}
+	err = ReadSection("mail", &MailOption)
 	if err != nil {
 		panic(err)
 	}

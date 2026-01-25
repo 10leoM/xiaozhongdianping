@@ -7,6 +7,19 @@ CREATE DATABASE IF NOT EXISTS dianping DEFAULT CHARACTER SET utf8mb4;
 use dianping;
 
 -- ----------------------------
+-- 所有的表的结构
+-- tb_blog：用户的探店笔记表
+-- tb_blog_comments：用户对探店笔记的评论表
+-- tb_follow：用户关注表
+-- tb_seckill_voucher：秒杀优惠券表
+-- tb_shop：商铺表
+-- tb_shop_type：商铺类型表
+-- tb_voucher_order：用户订单表
+-- tb_voucher：优惠券表
+-- tb_user：用户表
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for tb_blog
 -- ----------------------------
 DROP TABLE IF EXISTS `tb_blog`;

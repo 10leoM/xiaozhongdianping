@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"mydianping/backed/handler/order"
 	shopservice "mydianping/backed/handler/shopservice"
 	handler "mydianping/backed/handler/user"
 	"mydianping/backed/middleware"
@@ -29,6 +30,11 @@ func NewRouter() *gin.Engine {
 	staticDir := filepath.Join(cwd, "fronted")
 
 	r.Static("/static", staticDir)
+	// 处理前端静态资源引用（如 ./js/vue.js）
+	r.Static("/js", filepath.Join(staticDir, "js"))
+	r.Static("/css", filepath.Join(staticDir, "css"))
+	r.Static("/imgs", filepath.Join(staticDir, "imgs"))
+
 	r.GET("/", func(c *gin.Context) {
 		c.File(filepath.Join(staticDir, "index.html"))
 	})
@@ -36,6 +42,10 @@ func NewRouter() *gin.Engine {
 		c.File(filepath.Join(staticDir, "login.html"))
 	})
 
+	// 处理前端路由，未匹配到的路由都返回 index.html 让前端路由处理
+	// 注意：API 路由需要在 NoRoute 之前定义，否则会被拦截
+	// 这里的逻辑是：如果路径以 /api/ 开头，则返回 404，否则返回 index.html 或静态资源
+	// 这样可以支持前端路由和后端 API 共存
 	r.NoRoute(func(c *gin.Context) {
 		path := c.Request.URL.Path
 		if strings.HasPrefix(path, "/api/") {
@@ -66,7 +76,7 @@ func NewRouter() *gin.Engine {
 		noauth.POST("/send-code", handler.SendCode)                  // 发送验证码
 		noauth.GET("/shop/:shopId", shopservice.QueryShopById)       // 根据id查询商铺信息
 		noauth.GET("/shop/type/list", shopservice.QueryShopTypeList) // 查询所有商铺信息
-
+		noauth.POST("/seckill/vouchers", order.SeckillVoucher)       // 秒杀下单
 	}
 
 	auth := r.Group("/api/v1")

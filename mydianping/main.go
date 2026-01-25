@@ -6,6 +6,7 @@ import (
 	"mydianping/backed/config"
 	"mydianping/backed/dal/query"
 	"mydianping/backed/db"
+	"mydianping/backed/handler/mq"
 	"mydianping/backed/pkg/logger"
 	"mydianping/backed/router"
 	"net/http"
@@ -23,7 +24,7 @@ func Init() {
 	configPath := pflag.StringP("config", "c", "./backed/configs/config.yaml", "配置文件路径")
 	pflag.Parse()
 
-	fmt.Println("配置文件路径:", *configPath)
+	// fmt.Println("配置文件路径:", *configPath)
 
 	// 读取配置文件
 	config.InitConfig(*configPath)
@@ -45,9 +46,9 @@ func main() {
 
 	// 输出配置信息
 
-	fmt.Println("服务器配置:", *config.ServerOption)
-	fmt.Println("数据库配置:", *config.MysqlOption)
-	fmt.Println("日志配置:", *config.LogOption)
+	// fmt.Println("服务器配置:", *config.ServerOption)
+	// fmt.Println("数据库配置:", *config.MysqlOption)
+	// fmt.Println("日志配置:", *config.LogOption)
 
 	// for i := 0; i < 10; i++ {
 	// 	slog.Debug("这是一个调试日志", "iteration", i)
@@ -55,6 +56,10 @@ func main() {
 	// 	time.Sleep(time.Second)
 	// }
 
+	// 启动消息流消费者
+	mq.StartStream()
+
+	// 创建路由
 	r := router.NewRouter()
 	// err := r.Run(":" + config.ServerOption.HttpPort)
 	// if err != nil {
@@ -71,6 +76,7 @@ func main() {
 
 	fmt.Println("服务器地址:http://localhost" + server.Addr)
 
+	// 启动服务器（在单独的协程中启动）
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			panic(err)
@@ -79,6 +85,7 @@ func main() {
 
 	// 注册信号捕捉，信号到来quit通道会接收到消息，随后优雅关闭服务器
 	quit := make(chan os.Signal, 1)
+	// Notify函数将会把收到的syscall.SIGINT或syscall.SIGTERM信号传递给quit通道
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM) // syscall.SIGKILL是无法捕捉的
 	<-quit
 	fmt.Println("shutdown server...")

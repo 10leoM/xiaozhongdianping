@@ -4,6 +4,8 @@ import (
 	"sync"
 )
 
+// 用户锁，根据用户ID加锁，防止同一用户的并发请求导致数据不一致
+// sync.Map是并发安全的map，可以存储任意类型的键值对
 type UserLock struct {
 	locks sync.Map // map[userID]*sync.Mutex
 }

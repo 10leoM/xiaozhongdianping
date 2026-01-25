@@ -1,7 +1,6 @@
 package logger
 
 import (
-	"fmt"
 	"log/slog"
 	"strings"
 
@@ -50,7 +49,7 @@ type LogSetting struct {
 var LogLevel = new(slog.LevelVar)
 
 func InitLogger(logConfig *LogSetting) {
-	fmt.Println("logConfig:", logConfig)
+	// fmt.Println("logConfig:", logConfig)
 	log := lumberjack.Logger{ // lumberjack.Logger日志文件滚动配置
 		Filename:   logConfig.Filename,   //日志文件的位置
 		MaxSize:    logConfig.MaxSize,    //文件最大尺寸(以mb为单位)

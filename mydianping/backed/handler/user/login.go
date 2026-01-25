@@ -47,17 +47,10 @@ func SendCode(c *gin.Context) {
 		return
 	}
 
-	response.Success(c, gin.H{"code": code})
-	//真实环境是调用短信服务商API（如阿里云、腾讯云短信服务）发送验证码到用户手机,不是直接在http请求中返回数据的。
-	// 生产环境完整流程：
-	// 1. 验证手机号格式和频率限制
-	// 2. 生成6位随机验证码
-	// 3. 将验证码存储到Redis（设置过期时间）
-	// 4. 调用短信服务发送验证码：sms.Send(phone, code)
-	// 5. 如果短信发送成功，返回：{"message": "验证码已发送"}
-	// 6. 如果短信发送失败，清理Redis并返回错误
-	// 7. 记录发送日志：时间、手机号、发送状态等
-
+	// response.Success(c, gin.H{"code": code})
+	// 实际生产中不应该把code返回给前端，而是发短信。这里为了演示方便，日志打印，且假设短信已发。
+	slog.Info("send code success", "phone", codeRequest.Phone, "code", code)
+	response.SuccessWithMsg(c, "发送成功", nil)
 }
 
 // isPhoneInvalid 验证手机号格式是否正确
