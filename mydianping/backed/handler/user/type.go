@@ -43,3 +43,28 @@ func (l *loginRequest) Validate() error {
 	}
 	return nil
 }
+
+// 用户信息结构体，用于返回更详细的用户资料
+type userInfo struct {
+	UserID    uint64    `json:"user_id"`
+	City      string    `json:"city"`
+	Introduce string    `json:"introduce"`
+	Fans      uint32    `json:"fans"`
+	Followee  uint32    `json:"followee"`
+	Gender    uint32    `json:"gender"`   // 性别，0：男，1：女
+	Birthday  time.Time `json:"birthday"` // 生日
+	Credits   uint32    `json:"credits"`  // 积分
+	Level     uint32    `json:"level"`    // 会员级别，0~9级,0代表未开通会员
+}
+
+// signInStats 签到统计结构体
+type signInStats struct {
+	Count int `json:"count"`
+}
+
+// loginReq 登录请求结构体（统一使用 phone 作为用户标识）
+type loginReq struct {
+	Phone    string `json:"phone" binding:"required"`                  // 手机号（必填）
+	Password string `json:"password" binding:"omitempty,min=6,max=20"` // 密码（仅密码登录时用）
+	Code     string `json:"code" binding:"omitempty,min=4,max=6"`      // 验证码（仅验证码登录时用）
+}

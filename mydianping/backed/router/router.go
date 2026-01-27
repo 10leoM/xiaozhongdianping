@@ -77,6 +77,7 @@ func NewRouter() *gin.Engine {
 		noauth.GET("/shop/:shopId", shopservice.QueryShopById)       // 根据id查询商铺信息
 		noauth.GET("/shop/type/list", shopservice.QueryShopTypeList) // 查询所有商铺信息
 		noauth.POST("/seckill/vouchers", order.SeckillVoucher)       // 秒杀下单
+		noauth.POST("/vouchers", order.AddVoucher)                   // 添加优惠券
 	}
 
 	auth := r.Group("/api/v1")

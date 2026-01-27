@@ -1,2 +1,5 @@
 /dianping/
 /mydianping/fronted/
+/mydianping/backed/logs/
+/docs/
+/mydianping/*.log
