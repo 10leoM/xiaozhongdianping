@@ -13,7 +13,10 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-const blogLikedKey = "blog:liked:" // 博客点赞键前缀
+const (
+	blogLikedKey = "blog:liked:" // 博客点赞键前缀
+	feedKey      = "feed:"       // 粉丝动态流前缀
+)
 
 // 判断是否有点赞过，通过redis的set
 func isBlogLiked(blogId int, userId int64) bool {

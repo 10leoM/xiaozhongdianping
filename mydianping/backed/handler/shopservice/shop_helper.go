@@ -1,53 +1,69 @@
 package shopservice
 
-// 辅助函数，用于处理店铺相关的缓存和数据库操作
-// 包括从缓存中获取店铺信息、从数据库中获取店铺信息、设置店铺到缓存等操作
-
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"log/slog"
 	"math/rand"
 	"mydianping/backed/dal/model"
 	"mydianping/backed/dal/query"
 	"mydianping/backed/db"
+	"mydianping/backed/pkg/response"
+	"strconv"
 	"time"
 
-	"github.com/bytedance/sonic"
+	"github.com/redis/go-redis/v9"
+	"golang.org/x/sync/singleflight"
+	"gorm.io/gorm"
 )
 
-// 从缓存中获取店铺信息
+var sg singleflight.Group
+
+// 商铺的数据
 func getShopFromCache(id string) (*model.TbShop, error) {
-	// 从缓存中查找
 	val, err := db.RedisDb.Get(context.Background(), shopKeyPrefix+id).Result()
 	if err != nil {
 		return nil, err
 	}
+	//可以存空值
+	if val == "" { //因为传入的是nil的结构体变量的，所以
+		return nil, nil
+	}
 
 	var shop model.TbShop
-	err = sonic.Unmarshal([]byte(val), &shop)
+	err = json.Unmarshal([]byte(val), &shop)
 	if err != nil {
 		return nil, err
 	}
+
 	return &shop, nil
 }
 
-// 从数据库中获取店铺信息
 func getShopFromDB(id int) (*model.TbShop, error) {
 	shopQuery := query.TbShop
 	return shopQuery.Where(shopQuery.ID.Eq(uint64(id))).First()
 }
 
-// 设置店铺到缓存
 func setShopToCache(id string, shop *model.TbShop) error {
-	data, err := sonic.Marshal(shop)
-	if err != nil {
-		slog.Error("sonic marshal error", "error", err)
-		return err
-	}
+	// data, err := sonic.Marshal(shop)
+	// if err != nil {
+	// 	slog.Error("sonic marshal error", "error", err)
+	// 	return err
+	// }
 
-	// 设置过期时间，随机过期时间，避免缓存雪崩
-	err = db.RedisDb.Set(context.Background(), shopKeyPrefix+id, data, shopCacheTTL*time.Second+time.Duration(rand.Int31n(10000))).Err()
+	var data []byte //无论是nil切片还是[]byte(""),在Redis中都会被存储为空字符串
+	if shop != nil {
+		var err error
+		data, err = json.Marshal(shop)
+		if err != nil {
+			slog.Error("json marshal error", "error", err)
+			return err
+		}
+	}
+	//添加随机的ttl，解决缓存雪崩
+	err := db.RedisDb.Set(context.Background(), shopKeyPrefix+id, data, shopCacheTTL*time.Second+time.Duration(rand.Int31n(10000))).Err()
 	if err != nil {
 		slog.Error("redis set error", "error", err)
 		return err
@@ -55,9 +71,8 @@ func setShopToCache(id string, shop *model.TbShop) error {
 	return nil
 }
 
-// 从缓存中获取店铺类型信息
+// 商铺类型的数据
 func getShopTypeFromCache() ([]*model.TbShopType, error) {
-	// LRange 获取列表中的所有元素
 	val, err := db.RedisDb.LRange(context.Background(), shopTypeKey, 0, -1).Result()
 	if err != nil || len(val) == 0 {
 		return nil, err
@@ -77,15 +92,12 @@ func getShopTypeFromCache() ([]*model.TbShopType, error) {
 	return shopTypes, nil
 }
 
-// 从数据库中获取店铺类型信息
-func getShopTypeFromDB() ([]*model.TbShopType, error) {
-	shopTypeQuery := query.TbShopType
-	return shopTypeQuery.Find()
+func getShopTypesFromDB() ([]*model.TbShopType, error) {
+	shopType := query.TbShopType
+	return shopType.Order(shopType.Sort).Find()
 }
 
-// 设置店铺类型到缓存
 func setShopTypeToCache(shopTypes []*model.TbShopType) {
-	// 使用管道批量操作
 	pipeline := db.RedisDb.Pipeline()
 	//删除原来的数据
 	pipeline.Del(context.Background(), shopTypeKey)
@@ -99,10 +111,43 @@ func setShopTypeToCache(shopTypes []*model.TbShopType) {
 		pipeline.RPush(context.Background(), shopTypeKey, string(val))
 	}
 
-	// 设置过期时间，随机过期时间，避免缓存雪崩
-	pipeline.Expire(context.Background(), shopTypeKey, shopTypeCacheTTL*time.Second+time.Duration(rand.Int31n(10000)))
+	pipeline.Expire(context.Background(), shopTypeKey, shopTypeCacheTTL*time.Second)
 	_, err := pipeline.Exec(context.Background())
 	if err != nil {
 		slog.Error("redis pipeline exec failed", "error", err)
 	}
+}
+
+func singleflightFunc(id string) (any, error) {
+	//2. 从缓存中查找
+	shop, err := getShopFromCache(id)
+	if err == nil {
+		//现在使用可以存储空值的了
+		if shop == nil {
+			fmt.Println("shop is nil")
+			return nil, response.NewBusinessError(response.ErrNotFound, "shop not found")
+		}
+
+		return shop, nil
+	}
+
+	//3.缓存未命中或者出错，从数据库中查找
+	if !errors.Is(err, redis.Nil) {
+		slog.Error("redis get error", "error", err) //记录错误
+		//继续从数据库中查找，不直接返回错误
+	}
+
+	idInt, _ := strconv.Atoi(id)
+	shop, err = getShopFromDB(idInt)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		setShopToCache(id, nil)
+		return nil, response.NewBusinessError(response.ErrNotFound, "shop not found")
+	}
+	if err != nil {
+		return nil, response.WrapBusinessError(response.ErrDatabase, err, "")
+	}
+
+	//4. 将数据写入缓存,可异步写入
+	go setShopToCache(id, shop)
+	return shop, nil
 }

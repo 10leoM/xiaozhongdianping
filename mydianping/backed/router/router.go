@@ -5,9 +5,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"mydianping/backed/handler/order"
+	blog "mydianping/backed/handler/blog"
+	order "mydianping/backed/handler/order"
 	shopservice "mydianping/backed/handler/shopservice"
-	handler "mydianping/backed/handler/user"
+	user "mydianping/backed/handler/user"
 	"mydianping/backed/middleware"
 	"mydianping/backed/pkg/response"
 
@@ -72,12 +73,15 @@ func NewRouter() *gin.Engine {
 
 	noauth := r.Group("/api/v1")
 	{
-		noauth.POST("/login", handler.Login)                         // 用户登录
-		noauth.POST("/send-code", handler.SendCode)                  // 发送验证码
+		noauth.POST("/login", user.Login)                            // 用户登录
+		noauth.POST("/send-code", user.SendCode)                     // 发送验证码
 		noauth.GET("/shop/:shopId", shopservice.QueryShopById)       // 根据id查询商铺信息
 		noauth.GET("/shop/type/list", shopservice.QueryShopTypeList) // 查询所有商铺信息
 		noauth.POST("/seckill/vouchers", order.SeckillVoucher)       // 秒杀下单
 		noauth.POST("/vouchers", order.AddVoucher)                   // 添加优惠券
+		noauth.GET("/users/:id", user.GetUserProfileById)            // 获取用户个人主页信息，包含粉丝数等
+		noauth.GET("/blog/:id", blog.GetBlogById)                    // 根据id查询博文
+		noauth.GET("/blog/hot", blog.QueryHotBlog)                   // 查询热门博文
 	}
 
 	auth := r.Group("/api/v1")
@@ -88,6 +92,19 @@ func NewRouter() *gin.Engine {
 		auth.PUT("/shop", shopservice.UpdateShop)
 		auth.DELETE("/shop/:shopId", shopservice.DelShop)
 		auth.POST("/shop", shopservice.AddShop)
+
+		// 博客相关接口
+		auth.POST("/blog", blog.SaveBlog)                   // 发布博文
+		auth.PUT("/blog/like/:id", blog.LikeBlog)           // 点赞博文
+		auth.GET("/blog/likes/:id", blog.GetBlogLikes)      // 查询博文点赞列表
+		auth.GET("/blog/of/me", blog.QueryMyBlog)           // 查询我的博文
+		auth.GET("/blog/of/follow", blog.QueryBlogOfFollow) // 查询关注的人的博文
+
+		// 关注相关接口
+		auth.GET("/users/:userId/follow/:followId", user.IsFollow)        // 判断是否关注
+		auth.POST("/users/:userId/follow/:followId", user.FollowUser)     // 关注用户
+		auth.DELETE("/users/:userId/follow/:followId", user.UnfollowUser) // 取消关注
+		auth.POST("/common/upload", blog.UploadBlogImages)
 	}
 
 	return r
